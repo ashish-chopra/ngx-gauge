@@ -44,17 +44,17 @@
     "@eslint/js": "^10.0.1",
     "@types/estree": "^1.0.5",
     "@types/node": "^25.2.2",
-    "@typescript-eslint/eslint-plugin": "^8.61.1",
-    "@typescript-eslint/parser": "^8.61.1",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
     "@vitest/browser-playwright": "^4.1.11",
     "@vitest/coverage-v8": "^4.1.11",
     "angular-eslint": "^22.5.0",
-    "eslint": "^10.5.0",
+    "eslint": "^10.16.0",
     "jsdom": "^29.1.1",
     "ng-packagr": "^22.2.1",
     "playwright": "^1.60.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.61.1",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^4.1.11"
   }
 }
