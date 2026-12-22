@@ -253,6 +253,55 @@ describe('NgxGauge lifecycle', () => {
     });
   });
 
+  // Issue #288: canvas.width/height are backing-store dimensions, but
+  // clearRect() runs under the scaled drawing transform. With dpr < 1 that
+  // leaves an uncleared strip along the right and bottom edges.
+  describe('low-DPR canvas clearing', () => {
+    let originalDpr: number;
+
+    beforeEach(() => {
+      originalDpr = window.devicePixelRatio;
+      Object.defineProperty(window, 'devicePixelRatio', {
+        configurable: true,
+        get: () => 0.8,
+      });
+    });
+
+    afterEach(() => {
+      Object.defineProperty(window, 'devicePixelRatio', {
+        configurable: true,
+        get: () => originalDpr,
+      });
+    });
+
+    it('clears the entire backing store when devicePixelRatio is below 1', () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ imports: [LifecycleHost] });
+      const fixture = TestBed.createComponent(LifecycleHost);
+      fixture.detectChanges();
+      const canvas: HTMLCanvasElement = fixture.nativeElement.querySelector('canvas');
+      const gauge: NgxGauge = fixture.componentInstance.gauge;
+      const ctx = (gauge as any)._context as CanvasRenderingContext2D;
+
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = 'rgb(204, 54, 54)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      (gauge as any)._clear();
+
+      const corner = ctx.getImageData(canvas.width - 1, canvas.height - 1, 1, 1).data;
+      const center = ctx.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data;
+      expect(Array.from(center)).toEqual([0, 0, 0, 0]);
+      expect(Array.from(corner)).toEqual([0, 0, 0, 0]);
+      // The drawing transform is restored after clearing.
+      const t = ctx.getTransform();
+      expect(t.a).toBeCloseTo(0.8);
+      expect(t.d).toBeCloseTo(0.8);
+    });
+  });
+
   describe('ngOnChanges (post-init)', () => {
     let fixture: ComponentFixture<LifecycleHost>;
     let host: LifecycleHost;
