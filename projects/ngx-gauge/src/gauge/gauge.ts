@@ -494,7 +494,12 @@ export class NgxGauge implements AfterViewInit, OnChanges, OnDestroy, OnInit {
         // (e.g. ctx.scale(dpr, dpr) for high-DPR displays).
         const canvas = this._canvas?.nativeElement as HTMLCanvasElement | undefined;
         if (canvas) {
+            // clearRect() honors the current transform, so temporarily reset it;
+            // with dpr < 1, clearing in scaled coordinates leaves edge strips.
+            this._context.save();
+            this._context.setTransform(1, 0, 0, 1, 0, 0);
             this._context.clearRect(0, 0, canvas.width, canvas.height);
+            this._context.restore();
         } else {
             this._context.clearRect(0, 0, this._getWidth(), this._getHeight());
         }

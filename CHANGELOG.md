@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   two thresholds with a `color`; with fewer, or on browsers without conic
   gradient support, the regular per-threshold colors are used. (#61)
 
+### Fixed
+- `_clear()` now clears the entire canvas backing store when
+  `devicePixelRatio < 1` (browser zoom below 100%), preventing stale pixels
+  from accumulating along the right and bottom edges. (#288)
+
 ## [14.0.0] - 2026-09-26
 
 ### Changed
